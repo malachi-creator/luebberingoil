@@ -56,8 +56,6 @@ export default function AboutPage() {
       <PageHero
         title="Family owned since 1973"
         description="A second- and third-generation Mid-Missouri fuel company built on dependable service and honest relationships."
-        imageSrc="https://images.unsplash.com/photo-1504328345606-18bbc8c9d7d1?auto=format&fit=crop&w=2400&q=80"
-        imageAlt="Industrial fuel and petroleum equipment"
       />
 
       <section className="section">

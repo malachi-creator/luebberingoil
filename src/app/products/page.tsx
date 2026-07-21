@@ -87,8 +87,6 @@ export default function ProductsPage() {
       <PageHero
         title="Gasoline, diesel & lubricants"
         description="Quality petroleum products for farms, fleets, shops, and residential customers — including J.D. Streett lubricants."
-        imageSrc="https://images.unsplash.com/photo-1619642751034-765dfdf7c58e?auto=format&fit=crop&w=2400&q=80"
-        imageAlt="Mechanic working with lubricants and automotive fluids"
       />
 
       <section className="section">

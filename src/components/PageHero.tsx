@@ -3,27 +3,23 @@ import Image from "next/image";
 type PageHeroProps = {
   title: string;
   description: string;
-  imageSrc: string;
-  imageAlt: string;
 };
 
-export function PageHero({
-  title,
-  description,
-  imageSrc,
-  imageAlt,
-}: PageHeroProps) {
+export function PageHero({ title, description }: PageHeroProps) {
   return (
     <section className="page-hero">
-      <div className="hero-media">
-        <Image
-          src={imageSrc}
-          alt={imageAlt}
-          fill
-          priority
-          sizes="100vw"
-          style={{ objectFit: "cover" }}
-        />
+      <div className="hero-media" aria-hidden="true">
+        <div className="hero-grid" />
+        <div className="hero-swoosh" />
+        <div className="hero-brand-mark">
+          <Image
+            src="/logo-loc.png"
+            alt=""
+            width={720}
+            height={336}
+            priority
+          />
+        </div>
       </div>
       <div className="hero-scrim" />
       <div className="wrap">
