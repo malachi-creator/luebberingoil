@@ -33,3 +33,7 @@ Open [http://localhost:3000](http://localhost:3000).
 ## Brand
 
 Design tokens and logo assets follow `luebbering-design-system.html` (red `#EC2931`, blue `#065A99`, ink `#1D1D1B`).
+
+## Wholesale ops (separate app)
+
+The wholesale fuel ops platform lives in [`ops/`](ops/) and is meant to be extracted to its own `luebbering-ops` repository. See [ops/README.md](ops/README.md).

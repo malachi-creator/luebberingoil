@@ -1,0 +1,405 @@
+// Luebbering Oil — Wholesale Fuel Ops
+// SQLite for local/dev; swap to postgresql for production (string enums stay portable).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Roles: ADMIN | OFFICE | DRIVER
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("OFFICE")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  driverProfile Driver?
+  sessions      Session[]
+  shifts        Shift[]
+  tickets       DeliveryTicket[] @relation("TicketDriver")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  accountCode String   @unique
+  name        String
+  phone       String?
+  email       String?
+  creditLimit Float    @default(0)
+  arBalance   Float    @default(0)
+  notes       String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sites      Site[]
+  contracts  Contract[]
+  priceRules PriceRule[]
+  orders     Order[]
+}
+
+model Site {
+  id          String   @id @default(cuid())
+  customerId  String
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name        String
+  address     String?
+  city        String?
+  state       String?  @default("MO")
+  zip         String?
+  accessNotes String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tanks Tank[]
+}
+
+// unit: GALLON | EACH
+model Product {
+  id        String   @id @default(cuid())
+  sku       String   @unique
+  name      String
+  unit      String   @default("GALLON")
+  taxable   Boolean  @default(true)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  basePrices    BasePrice[]
+  priceRules    PriceRule[]
+  tanks         Tank[]
+  compartments  Compartment[]
+  inventoryLots InventoryLot[]
+  movements     InventoryMovement[]
+  contracts     Contract[]
+  orderLines    OrderLine[]
+  ticketLines   DeliveryTicketLine[]
+  gallonEntries GallonLedgerEntry[]
+}
+
+model BasePrice {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  effectiveOn  DateTime
+  pricePerUnit Float
+  notes        String?
+  createdAt    DateTime @default(now())
+
+  @@index([productId, effectiveOn])
+}
+
+// ruleType: RACK_PLUS | FIXED
+model PriceRule {
+  id            String    @id @default(cuid())
+  productId     String
+  product       Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId    String?
+  customer      Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  zone          String?
+  ruleType      String    @default("RACK_PLUS")
+  markup        Float     @default(0)
+  fixedPrice    Float?
+  deliveryFee   Float     @default(0)
+  effectiveFrom DateTime  @default(now())
+  effectiveTo   DateTime?
+  active        Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+
+  @@index([productId, customerId])
+}
+
+model Tank {
+  id              String   @id @default(cuid())
+  siteId          String
+  site            Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id])
+  name            String
+  capacityGallons Float
+  currentGallons  Float    @default(0)
+  reorderPercent  Float    @default(25)
+  accessNotes     String?
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  readings    TankReading[]
+  orderLines  OrderLine[]
+  ticketLines DeliveryTicketLine[]
+}
+
+// source: MANUAL_DIP | DRIVER_ESTIMATE | ATG | DELIVERY
+model TankReading {
+  id          String   @id @default(cuid())
+  tankId      String
+  tank        Tank     @relation(fields: [tankId], references: [id], onDelete: Cascade)
+  gallons     Float
+  percentFull Float
+  source      String   @default("MANUAL_DIP")
+  notes       String?
+  recordedAt  DateTime @default(now())
+  recordedBy  String?
+}
+
+model Contract {
+  id               String    @id @default(cuid())
+  customerId       String
+  customer         Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  productId        String
+  product          Product   @relation(fields: [productId], references: [id])
+  name             String
+  prepaidGallons   Float     @default(0)
+  remainingGallons Float     @default(0)
+  pricePerGallon   Float?
+  startsOn         DateTime  @default(now())
+  endsOn           DateTime?
+  active           Boolean   @default(true)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  ledgerEntries GallonLedgerEntry[]
+}
+
+// type: PREBUY_PURCHASE | DELIVERY_DRAWDOWN | ADJUSTMENT
+model GallonLedgerEntry {
+  id           String          @id @default(cuid())
+  contractId   String
+  contract     Contract        @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  productId    String
+  product      Product         @relation(fields: [productId], references: [id])
+  type         String
+  gallons      Float
+  balanceAfter Float
+  ticketId     String?
+  ticket       DeliveryTicket? @relation(fields: [ticketId], references: [id])
+  notes        String?
+  createdAt    DateTime        @default(now())
+}
+
+model Truck {
+  id         String   @id @default(cuid())
+  unitNumber String   @unique
+  name       String
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  compartments Compartment[]
+  driver       Driver?
+  shifts       Shift[]
+  orders       Order[]
+  tickets      DeliveryTicket[]
+  locations    InventoryLocation[]
+}
+
+model Compartment {
+  id              String   @id @default(cuid())
+  truckId         String
+  truck           Truck    @relation(fields: [truckId], references: [id], onDelete: Cascade)
+  label           String
+  capacityGallons Float
+  productId       String?
+  product         Product? @relation(fields: [productId], references: [id])
+  currentGallons  Float    @default(0)
+}
+
+model Driver {
+  id        String  @id @default(cuid())
+  userId    String  @unique
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  truckId   String? @unique
+  truck     Truck?  @relation(fields: [truckId], references: [id])
+  licenseNo String?
+  phone     String?
+  active    Boolean @default(true)
+}
+
+// type: PLANT | WAREHOUSE | TRUCK
+model InventoryLocation {
+  id        String   @id @default(cuid())
+  name      String
+  type      String
+  truckId   String?
+  truck     Truck?   @relation(fields: [truckId], references: [id])
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  lots          InventoryLot[]
+  movementsFrom InventoryMovement[] @relation("FromLocation")
+  movementsTo   InventoryMovement[] @relation("ToLocation")
+}
+
+model InventoryLot {
+  id         String            @id @default(cuid())
+  locationId String
+  location   InventoryLocation @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product           @relation(fields: [productId], references: [id])
+  quantity   Float             @default(0)
+  updatedAt  DateTime          @updatedAt
+
+  @@unique([locationId, productId])
+}
+
+// type: PURCHASE_BOL | LOAD_TO_TRUCK | DELIVERY | ADJUSTMENT | RETURN
+model InventoryMovement {
+  id             String             @id @default(cuid())
+  type           String
+  productId      String
+  product        Product            @relation(fields: [productId], references: [id])
+  quantity       Float
+  fromLocationId String?
+  fromLocation   InventoryLocation? @relation("FromLocation", fields: [fromLocationId], references: [id])
+  toLocationId   String?
+  toLocation     InventoryLocation? @relation("ToLocation", fields: [toLocationId], references: [id])
+  bolNumber      String?
+  reason         String?
+  ticketId       String?
+  shiftId        String?
+  createdById    String?
+  createdAt      DateTime           @default(now())
+}
+
+model Shift {
+  id            String    @id @default(cuid())
+  driverUserId  String
+  driverUser    User      @relation(fields: [driverUserId], references: [id])
+  truckId       String
+  truck         Truck     @relation(fields: [truckId], references: [id])
+  startedAt     DateTime  @default(now())
+  endedAt       DateTime?
+  startNotes    String?
+  endNotes      String?
+  balanced      Boolean   @default(false)
+  varianceNotes String?
+
+  tickets DeliveryTicket[]
+}
+
+// source: WILL_CALL | RECURRING | TANK_THRESHOLD | OFFICE
+// status: DRAFT | READY | DISPATCHED | IN_PROGRESS | COMPLETED | CANCELLED | ON_HOLD
+model Order {
+  id           String    @id @default(cuid())
+  orderNumber  String    @unique
+  customerId   String
+  customer     Customer  @relation(fields: [customerId], references: [id])
+  source       String    @default("OFFICE")
+  status       String    @default("DRAFT")
+  scheduledFor DateTime?
+  truckId      String?
+  truck        Truck?    @relation(fields: [truckId], references: [id])
+  driverUserId String?
+  stopSequence Int?
+  creditHold   Boolean   @default(false)
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  lines   OrderLine[]
+  tickets DeliveryTicket[]
+}
+
+model OrderLine {
+  id             String  @id @default(cuid())
+  orderId        String
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product @relation(fields: [productId], references: [id])
+  tankId         String?
+  tank           Tank?   @relation(fields: [tankId], references: [id])
+  plannedGallons Float
+  unitPrice      Float
+  deliveryFee    Float   @default(0)
+  priceSnapshot  String?
+}
+
+// status: PENDING | IN_PROGRESS | COMPLETED | FAILED
+model DeliveryTicket {
+  id            String    @id @default(cuid())
+  ticketNumber  String    @unique
+  orderId       String
+  order         Order     @relation(fields: [orderId], references: [id])
+  truckId       String?
+  truck         Truck?    @relation(fields: [truckId], references: [id])
+  driverUserId  String?
+  driverUser    User?     @relation("TicketDriver", fields: [driverUserId], references: [id])
+  shiftId       String?
+  shift         Shift?    @relation(fields: [shiftId], references: [id])
+  status        String    @default("PENDING")
+  startedAt     DateTime?
+  completedAt   DateTime?
+  signatureName String?
+  signatureData String?
+  photoNote     String?
+  notes         String?
+  offlineId     String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  lines         DeliveryTicketLine[]
+  gallonEntries GallonLedgerEntry[]
+  invoiceLines  InvoiceLine[]
+}
+
+model DeliveryTicketLine {
+  id             String         @id @default(cuid())
+  ticketId       String
+  ticket         DeliveryTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product        @relation(fields: [productId], references: [id])
+  tankId         String?
+  tank           Tank?          @relation(fields: [tankId], references: [id])
+  plannedGallons Float
+  actualGallons  Float?
+  unitPrice      Float
+  deliveryFee    Float          @default(0)
+  lineTotal      Float          @default(0)
+}
+
+model Invoice {
+  id            String    @id @default(cuid())
+  invoiceNumber String    @unique
+  customerId    String
+  status        String    @default("DRAFT")
+  issuedAt      DateTime  @default(now())
+  dueAt         DateTime?
+  subtotal      Float     @default(0)
+  total         Float     @default(0)
+  notes         String?
+  exportedAt    DateTime?
+  exportFormat  String?
+  createdAt     DateTime  @default(now())
+
+  lines InvoiceLine[]
+}
+
+model InvoiceLine {
+  id          String          @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  ticketId    String?
+  ticket      DeliveryTicket? @relation(fields: [ticketId], references: [id])
+  description String
+  gallons     Float
+  unitPrice   Float
+  amount      Float
+}

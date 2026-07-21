@@ -1,0 +1,17 @@
+{
+  "name": "LOC Wholesale Ops",
+  "short_name": "LOC Ops",
+  "start_url": "/driver",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#065A99",
+  "description": "Luebbering Oil driver and office wholesale ops",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
