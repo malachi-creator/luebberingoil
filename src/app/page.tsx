@@ -23,19 +23,16 @@ const offerings = [
 export default function HomePage() {
   return (
     <>
-      <section className="hero">
-        <div className="hero-media" aria-hidden="true">
-          <div className="hero-grid" />
-          <div className="hero-swoosh" />
-          <div className="hero-brand-mark">
-            <Image
-              src="/logo-loc.png"
-              alt=""
-              width={720}
-              height={336}
-              priority
-            />
-          </div>
+      <section className="hero hero-photo">
+        <div className="hero-media">
+          <Image
+            src="/photos/oil-truck.jpg"
+            alt="Luebbering Oil Company tanker truck at the Hartsburg bulk plant"
+            fill
+            priority
+            sizes="100vw"
+            style={{ objectFit: "cover", objectPosition: "62% center" }}
+          />
         </div>
         <div className="hero-scrim" />
         <div className="hero-content">
