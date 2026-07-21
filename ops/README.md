@@ -2,18 +2,25 @@
 
 Separate wholesale fuel operations platform for LOC (not the public marketing site).
 
-Designed to live in its own GitHub repo (`luebbering-ops`). It currently lives under [`ops/`](.) in the marketing repository only because this cloud environment cannot create a new GitHub repo with the available token — extract this folder to a new repository when ready.
-
 ## What it includes
 
 - **Office web app** — customers, dual gallon tracking (physical tank + prepaid contract), price catalog, inventory, orders, dispatch, trucks/shifts, billing CSV
 - **Driver PWA** — `/driver` with offline ticket queue (localStorage sync)
-- **SQLite + Prisma** for local/dev (swap `DATABASE_URL` to Postgres for production)
+- **PostgreSQL + Prisma** (required for Vercel)
 
-## Quick start
+## Local development
+
+1. Create a Postgres database (local Docker, Neon, etc.)
+2. Copy env:
 
 ```bash
-cd ops
+cp .env.example .env
+# edit DATABASE_URL
+```
+
+3. Install and run:
+
+```bash
 npm install
 npx prisma migrate dev
 npm run db:seed
@@ -30,18 +37,18 @@ Open [http://localhost:3000](http://localhost:3000).
 | `office@luebberingoil.com` | Office / dispatch |
 | `driver@luebberingoil.com` | Driver |
 
-## Extract to its own repo
+## Deploy on Vercel
+
+1. New Vercel project → this repo
+2. **Root Directory:** `ops`
+3. **Environment variable:**
+   - `DATABASE_URL` = Postgres URL with `?sslmode=require` (Neon / Supabase / Vercel Postgres)
+4. Deploy (build runs `prisma migrate deploy`)
+5. Seed once from your machine against the production DB:
 
 ```bash
-# from monorepo root
-git subtree split -P ops -b luebbering-ops-main
-# then push that branch to a new empty repo named luebbering-ops
+cd ops
+DATABASE_URL="postgresql://..." npm run db:seed
 ```
 
-Or copy the `ops/` directory into a fresh repository and `git init`.
-
-## Production notes
-
-- Set `DATABASE_URL` to Postgres and change `provider = "postgresql"` in `prisma/schema.prisma`
-- Deploy as its own Vercel/Fly project (e.g. `ops.luebberingoilcompany.com`)
-- Keep the marketing site on `luebberingoilcompany.com` unchanged
+SQLite will not work on Vercel. Firebase is not required.

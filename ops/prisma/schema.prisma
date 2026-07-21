@@ -1,12 +1,12 @@
 // Luebbering Oil — Wholesale Fuel Ops
-// SQLite for local/dev; swap to postgresql for production (string enums stay portable).
+// PostgreSQL for local + Vercel (Neon / Supabase / Vercel Postgres).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
