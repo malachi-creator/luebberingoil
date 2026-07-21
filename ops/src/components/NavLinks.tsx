@@ -11,14 +11,19 @@ export function NavLinks({
   const pathname = usePathname();
 
   return (
-    <nav className="nav">
+    <nav className="nav" aria-label="Primary">
       {links.map((l) => {
         const active =
           l.href === "/"
             ? pathname === "/"
             : pathname === l.href || pathname.startsWith(`${l.href}/`);
         return (
-          <Link key={l.href} href={l.href} className={active ? "active" : undefined}>
+          <Link
+            key={l.href}
+            href={l.href}
+            className={active ? "active" : undefined}
+            aria-current={active ? "page" : undefined}
+          >
             {l.label}
           </Link>
         );
