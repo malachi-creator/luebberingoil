@@ -14,6 +14,10 @@ const offerings = [
     title: "Sunoco Race Fuels",
     copy: "High-performance racing gasoline and specialty products ready when you need them.",
   },
+  {
+    title: "Convenience Stores",
+    copy: "Speedy B’s locations in New Bloomfield, Holts Summit, and Jefferson City.",
+  },
 ];
 
 export default function HomePage() {
@@ -102,9 +106,19 @@ export default function HomePage() {
               </div>
             ))}
           </div>
-          <div style={{ marginTop: "1.75rem" }}>
+          <div
+            style={{
+              marginTop: "1.75rem",
+              display: "flex",
+              gap: "0.85rem",
+              flexWrap: "wrap",
+            }}
+          >
             <Link className="btn btn-outline-dark" href="/products">
               View Full Product List
+            </Link>
+            <Link className="btn btn-secondary" href="/stores">
+              Find a Store
             </Link>
           </div>
         </div>

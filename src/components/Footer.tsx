@@ -21,6 +21,9 @@ export function Footer() {
               <Link href="/race-fuels">Sunoco Race Fuels</Link>
             </li>
             <li>
+              <Link href="/stores">Convenience Stores</Link>
+            </li>
+            <li>
               <Link href="/about">Our Story</Link>
             </li>
             <li>
