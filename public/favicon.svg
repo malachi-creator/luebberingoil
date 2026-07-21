@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LOC">
+  <rect width="64" height="64" rx="10" fill="#021C30"/>
+  <path d="M12 14 L20 14 L20 42 L48 42 L48 50 L12 50 Z" fill="#EC2931"/>
+  <text x="24" y="38" font-family="Arial Black, Arial, sans-serif" font-size="16" font-style="italic" font-weight="700" fill="#065A99">LOC</text>
+</svg>
