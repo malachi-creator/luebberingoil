@@ -16,7 +16,16 @@ export default async function CustomersPage() {
   });
 
   return (
-    <AppShell user={user} title="Customers">
+    <AppShell
+      user={user}
+      title="Customers"
+      subtitle="Active accounts with tank gallons left and prepaid contract balances."
+      actions={
+        <Link className="btn" href="/import">
+          Import CSV
+        </Link>
+      }
+    >
       <div className="panel table-wrap">
         <table>
           <thead>

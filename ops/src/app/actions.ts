@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { login, logout, requireOffice, requireUser } from "@/lib/auth";
 import { resolvePrice } from "@/lib/pricing";
@@ -17,6 +18,7 @@ import {
   maybeAutoOrderFromTank,
 } from "@/lib/delivery";
 import { createInvoiceFromTickets, markInvoiceExported } from "@/lib/billing";
+import { parseCsv, rowsToObjects } from "@/lib/csv";
 
 export async function loginAction(formData: FormData): Promise<{ error: string } | void> {
   const email = String(formData.get("email") || "");
@@ -290,6 +292,7 @@ export async function syncOfflineTicketAction(payload: {
   lines: Array<{ lineId: string; actualGallons: number }>;
   signatureName?: string;
   notes?: string;
+  photoNote?: string;
   offlineId: string;
 }) {
   const user = await requireUser(["DRIVER", "ADMIN", "OFFICE"]);
@@ -299,6 +302,7 @@ export async function syncOfflineTicketAction(payload: {
     lines: payload.lines,
     signatureName: payload.signatureName,
     notes: payload.notes,
+    photoNote: payload.photoNote,
     offlineId: payload.offlineId,
   });
   revalidatePath("/driver");
@@ -322,4 +326,179 @@ export async function markExportedAction(formData: FormData) {
 export async function previewPriceAction(customerId: string, productId: string) {
   await requireOffice();
   return resolvePrice(productId, customerId);
+}
+
+export async function changePasswordAction(
+  formData: FormData,
+): Promise<{ error?: string; ok?: boolean }> {
+  const user = await requireUser();
+  const currentPassword = String(formData.get("currentPassword") || "");
+  const newPassword = String(formData.get("newPassword") || "");
+  const confirmPassword = String(formData.get("confirmPassword") || "");
+
+  if (newPassword.length < 8) {
+    return { error: "New password must be at least 8 characters." };
+  }
+  if (newPassword !== confirmPassword) {
+    return { error: "New password and confirmation do not match." };
+  }
+
+  const dbUser = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+  const ok = await bcrypt.compare(currentPassword, dbUser.passwordHash);
+  if (!ok) return { error: "Current password is incorrect." };
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: await bcrypt.hash(newPassword, 10) },
+  });
+  revalidatePath("/settings");
+  return { ok: true };
+}
+
+export async function importCustomersCsvAction(
+  formData: FormData,
+): Promise<{ error?: string; imported?: number }> {
+  await requireOffice();
+  const file = formData.get("file");
+  if (!(file instanceof File)) return { error: "Choose a CSV file." };
+  const text = await file.text();
+  const rows = rowsToObjects(parseCsv(text));
+  if (rows.length === 0) {
+    return { error: "CSV needs a header row and at least one data row." };
+  }
+
+  let imported = 0;
+  for (const row of rows) {
+    const accountCode = row.accountcode || row.account_code || row.code;
+    const name = row.name || row.customer;
+    if (!accountCode || !name) continue;
+
+    await prisma.customer.upsert({
+      where: { accountCode },
+      create: {
+        accountCode,
+        name,
+        phone: row.phone || null,
+        email: row.email || null,
+        creditLimit: Number(row.creditlimit || row.credit_limit || 0) || 0,
+        arBalance: Number(row.arbalance || row.ar_balance || 0) || 0,
+        notes: row.notes || null,
+      },
+      update: {
+        name,
+        phone: row.phone || undefined,
+        email: row.email || undefined,
+        creditLimit: row.creditlimit || row.credit_limit
+          ? Number(row.creditlimit || row.credit_limit)
+          : undefined,
+        notes: row.notes || undefined,
+      },
+    });
+    imported++;
+  }
+
+  revalidatePath("/customers");
+  revalidatePath("/import");
+  return { imported };
+}
+
+export async function importTanksCsvAction(
+  formData: FormData,
+): Promise<{ error?: string; imported?: number }> {
+  await requireOffice();
+  const file = formData.get("file");
+  if (!(file instanceof File)) return { error: "Choose a CSV file." };
+  const text = await file.text();
+  const rows = rowsToObjects(parseCsv(text));
+  if (rows.length === 0) {
+    return { error: "CSV needs a header row and at least one data row." };
+  }
+
+  let imported = 0;
+  for (const row of rows) {
+    const accountCode = row.accountcode || row.account_code || row.code;
+    const siteName = row.site || row.sitename || "Main";
+    const tankName = row.tank || row.tankname || row.name;
+    const productSku = row.productsku || row.sku || row.product;
+    const capacity = Number(row.capacity || row.capacitygallons || 0);
+    const current = Number(row.current || row.currentgallons || 0);
+    const reorder = Number(row.reorderpercent || row.reorder || 25) || 25;
+
+    if (!accountCode || !tankName || !productSku || !capacity) continue;
+
+    const customer = await prisma.customer.findUnique({ where: { accountCode } });
+    const product = await prisma.product.findUnique({ where: { sku: productSku } });
+    if (!customer || !product) continue;
+
+    let site = await prisma.site.findFirst({
+      where: { customerId: customer.id, name: siteName },
+    });
+    if (!site) {
+      site = await prisma.site.create({
+        data: {
+          customerId: customer.id,
+          name: siteName,
+          address: row.address || null,
+          city: row.city || null,
+          state: row.state || "MO",
+          zip: row.zip || null,
+          accessNotes: row.accessnotes || row.access || null,
+        },
+      });
+    }
+
+    const existing = await prisma.tank.findFirst({
+      where: { siteId: site.id, name: tankName },
+    });
+
+    if (existing) {
+      await prisma.tank.update({
+        where: { id: existing.id },
+        data: {
+          productId: product.id,
+          capacityGallons: capacity,
+          currentGallons: current,
+          reorderPercent: reorder,
+          accessNotes: row.accessnotes || row.access || existing.accessNotes,
+        },
+      });
+    } else {
+      await prisma.tank.create({
+        data: {
+          siteId: site.id,
+          productId: product.id,
+          name: tankName,
+          capacityGallons: capacity,
+          currentGallons: current,
+          reorderPercent: reorder,
+          accessNotes: row.accessnotes || row.access || null,
+        },
+      });
+    }
+    imported++;
+  }
+
+  revalidatePath("/customers");
+  revalidatePath("/alerts");
+  revalidatePath("/import");
+  return { imported };
+}
+
+export async function createOrdersFromLowTanksAction() {
+  await requireOffice();
+  const tanks = await prisma.tank.findMany({
+    where: { active: true },
+    include: { site: true },
+  });
+  let created = 0;
+  for (const tank of tanks) {
+    const pct = (tank.currentGallons / tank.capacityGallons) * 100;
+    if (pct > tank.reorderPercent) continue;
+    const order = await maybeAutoOrderFromTank(tank.id);
+    if (order) created++;
+  }
+  revalidatePath("/orders");
+  revalidatePath("/alerts");
+  revalidatePath("/dispatch");
+  return { created };
 }

@@ -33,7 +33,11 @@ export default async function BillingPage() {
   const customerName = Object.fromEntries(customers.map((c) => [c.id, c.name]));
 
   return (
-    <AppShell user={user} title="Billing">
+    <AppShell
+      user={user}
+      title="Billing"
+      subtitle="Turn completed tickets into invoices and export for QuickBooks."
+    >
       <div className="stack">
         <form action={createInvoiceAction} className="panel stack">
           <h2 style={{ margin: 0 }}>Unbilled completed tickets</h2>

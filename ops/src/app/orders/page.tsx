@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { AppShell } from "@/components/AppShell";
 import { requireOffice } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -31,10 +32,18 @@ export default async function OrdersPage({
   ]);
 
   return (
-    <AppShell user={user} title="Orders">
+    <AppShell
+      user={user}
+      title="Orders"
+      subtitle="Create will-call or office orders. If AR is over the credit limit, the order goes on hold until a manager releases it."
+    >
       <div className="stack">
         <form action={createOrderAction} className="panel form">
-          <h2 style={{ margin: 0 }}>Create will-call / office order</h2>
+          <h2 style={{ margin: 0 }}>New will-call / office order</h2>
+          <p className="muted" style={{ margin: 0 }}>
+            Prices are snapshotted when you create the order. Check bypass only when a manager
+            approves shipping past the credit limit.
+          </p>
           <div className="form-row inline">
             <div className="form-row">
               <label>Customer</label>
@@ -85,61 +94,79 @@ export default async function OrdersPage({
             <input type="checkbox" name="bypassCredit" /> Bypass credit hold (manager override)
           </label>
           <button className="btn" type="submit">
-            Create order (prices snapshotted)
+            Create order
           </button>
         </form>
 
         <section className="panel stack">
           <h2 style={{ margin: 0 }}>Order queue</h2>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Source</th>
-                  <th>Status</th>
-                  <th>Lines / price</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.map((o) => (
-                  <tr key={o.id}>
-                    <td>
-                      {o.orderNumber}
-                      <div className="muted">{shortDate(o.createdAt)}</div>
-                    </td>
-                    <td>{o.customer.name}</td>
-                    <td>{o.source}</td>
-                    <td>
-                      <span className={`badge ${o.creditHold ? "danger" : o.status === "COMPLETED" ? "ok" : ""}`}>
-                        {o.status}
-                      </span>
-                    </td>
-                    <td>
-                      {o.lines.map((l) => (
-                        <div key={l.id}>
-                          {l.product.name}: {gallons(l.plannedGallons, 0)} @ {money(l.unitPrice)}
-                          {l.deliveryFee ? ` + ${money(l.deliveryFee)} fee` : ""}
-                        </div>
-                      ))}
-                    </td>
-                    <td>
-                      {o.creditHold ? (
-                        <form action={releaseCreditHoldAction}>
-                          <input type="hidden" name="orderId" value={o.id} />
-                          <button className="btn btn-secondary" type="submit">
-                            Release hold
-                          </button>
-                        </form>
-                      ) : null}
-                    </td>
+          {orders.length === 0 ? (
+            <p className="empty">No orders yet. Create one above to get started.</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Source</th>
+                    <th>Status</th>
+                    <th>Lines / price</th>
+                    <th></th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {orders.map((o) => (
+                    <tr key={o.id}>
+                      <td>
+                        {o.orderNumber}
+                        <div className="muted">{shortDate(o.createdAt)}</div>
+                      </td>
+                      <td>{o.customer.name}</td>
+                      <td>{o.source}</td>
+                      <td>
+                        <span
+                          className={`badge ${o.creditHold ? "danger" : o.status === "COMPLETED" ? "ok" : ""}`}
+                        >
+                          {o.status}
+                        </span>
+                      </td>
+                      <td>
+                        {o.lines.map((l) => (
+                          <div key={l.id}>
+                            {l.product.name}: {gallons(l.plannedGallons, 0)} @ {money(l.unitPrice)}
+                            {l.deliveryFee ? ` + ${money(l.deliveryFee)} fee` : ""}
+                          </div>
+                        ))}
+                      </td>
+                    <td>
+                      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+                        {o.tickets.map((t) => (
+                          <Link
+                            key={t.id}
+                            className="btn btn-secondary"
+                            href={`/tickets/${t.id}/print`}
+                            style={{ padding: "0.35rem 0.65rem", fontSize: "0.85rem" }}
+                          >
+                            Print {t.ticketNumber}
+                          </Link>
+                        ))}
+                        {o.creditHold ? (
+                          <form action={releaseCreditHoldAction}>
+                            <input type="hidden" name="orderId" value={o.id} />
+                            <button className="btn btn-secondary" type="submit">
+                              Release hold
+                            </button>
+                          </form>
+                        ) : null}
+                      </div>
+                    </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
       </div>
     </AppShell>

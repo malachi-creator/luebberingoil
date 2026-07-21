@@ -23,6 +23,7 @@ const QUEUE_KEY = "loc_ops_offline_queue";
 export function DriverTicketForm({ ticket }: { ticket: Ticket }) {
   const [online, setOnline] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
+  const [photoNote, setPhotoNote] = useState("");
   const defaults = useMemo(
     () => Object.fromEntries(ticket.lines.map((l) => [l.id, String(l.plannedGallons)])),
     [ticket.lines],
@@ -50,6 +51,7 @@ export function DriverTicketForm({ ticket }: { ticket: Ticket }) {
         lines: Array<{ lineId: string; actualGallons: number }>;
         signatureName?: string;
         notes?: string;
+        photoNote?: string;
         offlineId: string;
       }>;
       const remaining = [];
@@ -71,6 +73,19 @@ export function DriverTicketForm({ ticket }: { ticket: Ticket }) {
     return () => window.removeEventListener("online", flush);
   }, []);
 
+  function onPhotoChange(file: File | null) {
+    if (!file) {
+      setPhotoNote("");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      setPhotoNote(result);
+    };
+    reader.readAsDataURL(file);
+  }
+
   if (ticket.status === "COMPLETED") {
     return <p className="success">Ticket completed.</p>;
   }
@@ -90,6 +105,7 @@ export function DriverTicketForm({ ticket }: { ticket: Ticket }) {
             })),
             signatureName: String(fd.get("signatureName") || ""),
             notes: String(fd.get("notes") || ""),
+            photoNote: String(fd.get("photoNote") || "") || undefined,
             offlineId,
           };
           const raw = localStorage.getItem(QUEUE_KEY);
@@ -103,9 +119,9 @@ export function DriverTicketForm({ ticket }: { ticket: Ticket }) {
       }}
     >
       <input type="hidden" name="ticketId" value={ticket.id} />
+      <input type="hidden" name="photoNote" value={photoNote} />
       <div>
-        <strong>{ticket.ticketNumber}</strong>
-        <div>{ticket.order.customer.name}</div>
+        <strong>{ticket.order.customer.name}</strong>
         {ticket.order.notes ? <div className="muted">{ticket.order.notes}</div> : null}
         <div style={{ marginTop: "0.35rem" }}>
           <span className={`badge ${online ? "ok" : "warn"}`}>
@@ -117,15 +133,15 @@ export function DriverTicketForm({ ticket }: { ticket: Ticket }) {
       {ticket.lines.map((line) => (
         <div key={line.id} className="form-row">
           <label>
-            {line.product.name}
-            {line.tank
-              ? ` → ${line.tank.site.name} / ${line.tank.name}`
-              : ""}{" "}
-            (planned {line.plannedGallons})
+            Gallons delivered — {line.product.name}
+            {line.tank ? ` at ${line.tank.site.name} / ${line.tank.name}` : ""}
           </label>
+          <div className="muted" style={{ fontSize: "0.85rem" }}>
+            Planned {line.plannedGallons} gal
+          </div>
           {line.tank?.site.accessNotes ? (
             <div className="muted" style={{ fontSize: "0.85rem" }}>
-              {line.tank.site.accessNotes}
+              Access: {line.tank.site.accessNotes}
             </div>
           ) : null}
           <input
@@ -140,19 +156,29 @@ export function DriverTicketForm({ ticket }: { ticket: Ticket }) {
       ))}
 
       <div className="form-row">
-        <label>Customer signature name</label>
-        <input name="signatureName" placeholder="Print name" />
+        <label>Customer name (signature)</label>
+        <input name="signatureName" placeholder="Print customer name" />
       </div>
       <div className="form-row">
-        <label>Photo / POD note</label>
-        <input name="photoNote" placeholder="Meter photo ref, etc." />
+        <label>Meter / POD photo (optional)</label>
+        <input
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={(e) => onPhotoChange(e.target.files?.[0] ?? null)}
+        />
+        {photoNote ? (
+          <div className="muted" style={{ fontSize: "0.85rem" }}>
+            Photo attached
+          </div>
+        ) : null}
       </div>
       <div className="form-row">
-        <label>Notes</label>
-        <textarea name="notes" rows={2} />
+        <label>Delivery notes</label>
+        <textarea name="notes" rows={2} placeholder="Anything the office should know" />
       </div>
       {message ? <p className="success">{message}</p> : null}
-      <button className="btn" type="submit">
+      <button className="btn btn-lg" type="submit">
         Complete delivery
       </button>
     </form>

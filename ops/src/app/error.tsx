@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 export default function Error({
   error,
   reset,
@@ -13,7 +15,27 @@ export default function Error({
   return (
     <div className="login-page">
       <div className="panel login-card stack">
-        <h1 style={{ margin: 0 }}>Ops couldn’t load</h1>
+        <div style={{ textAlign: "center" }}>
+          <Image
+            className="login-logo"
+            src="/logo-loc.png"
+            alt="Luebbering Oil"
+            width={120}
+            height={112}
+            priority
+            style={{ width: 96, height: "auto", marginBottom: "0.5rem" }}
+          />
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: "var(--font-display)",
+              textTransform: "uppercase",
+              fontSize: "1.5rem",
+            }}
+          >
+            Ops couldn’t load
+          </h1>
+        </div>
         <p className="muted" style={{ margin: 0 }}>
           {missingDb
             ? "This usually means Postgres isn’t configured for the Vercel project."
@@ -23,9 +45,11 @@ export default function Error({
           style={{
             whiteSpace: "pre-wrap",
             fontSize: "0.85rem",
-            background: "#f3f3ef",
+            background: "var(--n-50)",
+            color: "var(--text)",
             padding: "0.75rem",
-            borderRadius: 8,
+            borderRadius: "var(--r-md)",
+            border: "1px solid var(--border)",
             overflow: "auto",
           }}
         >

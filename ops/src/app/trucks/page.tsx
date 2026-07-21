@@ -26,7 +26,11 @@ export default async function TrucksPage() {
   });
 
   return (
-    <AppShell user={user} title="Trucks & shifts">
+    <AppShell
+      user={user}
+      title="Trucks & shifts"
+      subtitle="Compartment levels, open shifts, and end-of-day balance."
+    >
       <div className="stack">
         {trucks.map((t) => {
           const openShift = t.shifts[0];
