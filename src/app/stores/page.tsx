@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/PageHero";
+import Image from "next/image";
+import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Convenience Stores",
+  title: "Speedy B’s Convenience Stores",
   description:
-    "LOC Convenience Stores — Speedy B’s locations in New Bloomfield, Holts Summit, and Jefferson City, Missouri.",
+    "Speedy B’s — clean, fast, friendly, and local. Convenience stores and fuel in New Bloomfield, Holts Summit, and Jefferson City, Missouri.",
 };
 
 const stores = [
@@ -44,25 +45,55 @@ const stores = [
 
 export default function StoresPage() {
   return (
-    <>
-      <PageHero
-        title="LOC Convenience Stores"
-        description="Clean, fast, friendly, and local — Speedy B’s locations across Mid-Missouri."
-      />
+    <div className="speedy">
+      <section className="speedy-hero">
+        <div className="speedy-hero-inner wrap">
+          <div className="speedy-hero-copy">
+            <p className="speedy-arch">Convenient Store</p>
+            <h1 className="speedy-title">
+              Speedy B&apos;s
+            </h1>
+            <p className="speedy-tagline">
+              Fastest in the <span>Midwest</span>
+            </p>
+            <p className="speedy-lead">
+              Clean, fast, friendly, and local — gas up, grab what you need, and
+              hit the road at Speedy B&apos;s locations across Mid-Missouri.
+            </p>
+            <div className="speedy-actions">
+              <a className="speedy-btn" href="#locations">
+                Find a Store
+              </a>
+              <Link className="speedy-btn-ghost" href="/contact">
+                Contact LOC
+              </Link>
+            </div>
+          </div>
+          <div className="speedy-hero-mark">
+            <Image
+              src="/speedy-bs/logo.png"
+              alt="Speedy B's — Convenient Store, Fastest in the Midwest"
+              width={640}
+              height={480}
+              priority
+            />
+          </div>
+        </div>
+      </section>
 
-      <section className="section">
+      <section className="section" id="locations">
         <div className="wrap">
-          <div className="eyebrow">Retail Locations</div>
-          <h2>Find a Speedy B’s near you</h2>
+          <div className="speedy-eyebrow">Retail Locations</div>
+          <h2 className="speedy-h2">Find a Speedy B&apos;s near you</h2>
           <p className="lead" style={{ marginBottom: "1.75rem" }}>
-            Stop in for fuel and everyday convenience at our family-operated
-            stores in New Bloomfield, Holts Summit, and Jefferson City.
+            Family-operated convenience stores and fuel islands in New
+            Bloomfield, Holts Summit, and Jefferson City.
           </p>
-          <div className="product-list">
+          <div className="product-list speedy-list">
             {stores.map((store) => (
               <div className="product-row store-row" key={store.name}>
                 <div>
-                  <strong>{store.name}</strong>
+                  <strong className="speedy-store-name">{store.name}</strong>
                   <span className="store-address">
                     {store.address}
                     <br />
@@ -87,6 +118,19 @@ export default function StoresPage() {
           </div>
         </div>
       </section>
-    </>
+
+      <section className="speedy-band">
+        <div className="wrap speedy-band-inner">
+          <p className="speedy-band-kicker">A Luebbering Oil Company brand</p>
+          <p className="speedy-band-copy">
+            Speedy B&apos;s is the retail side of Luebbering Oil — same family,
+            same Mid-Missouri roots, built for drivers who need to move fast.
+          </p>
+          <Link className="speedy-btn" href="/about">
+            About Luebbering Oil
+          </Link>
+        </div>
+      </section>
+    </div>
   );
 }

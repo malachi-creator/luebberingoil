@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&family=Rye&family=Alfa+Slab+One&display=swap");
 
 :root {
   --red-50: #feeced;
@@ -597,6 +597,212 @@ p {
 
 .store-map-link {
   white-space: nowrap;
+}
+
+/* =====================  SPEEDY B'S (retail brand)  ===================== */
+.speedy {
+  --sbg: #88c820;
+  --sbg-dk: #567f12;
+  --sbg-ink: #201820;
+  --sb-gray: #484848;
+}
+
+.speedy-hero {
+  min-height: 100svh;
+  display: grid;
+  align-items: center;
+  color: #fff;
+  background:
+    radial-gradient(700px 360px at 85% 20%, rgba(136, 200, 32, 0.22), transparent 60%),
+    linear-gradient(155deg, #201820 0%, #484848 55%, #2a2a2a 100%);
+  padding: 7rem 0 3.5rem;
+}
+
+.speedy-hero-inner {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+
+.speedy-arch {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  font-size: 0.85rem;
+  color: var(--sbg);
+  margin-bottom: 0.85rem;
+  animation: rise 650ms var(--ease) both;
+}
+
+.speedy-title {
+  font-family: "Rye", serif;
+  font-size: clamp(2.8rem, 8vw, 5.2rem);
+  line-height: 0.95;
+  color: var(--sbg);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  margin: 0 0 0.65rem;
+  animation: rise 650ms var(--ease) 60ms both;
+}
+
+.speedy-tagline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 1rem;
+  color: #fff;
+  margin-bottom: 1rem;
+  animation: rise 650ms var(--ease) 100ms both;
+}
+
+.speedy-tagline span {
+  color: var(--sbg);
+}
+
+.speedy-lead {
+  max-width: 38ch;
+  font-size: 1.125rem;
+  color: rgba(255, 255, 255, 0.92);
+  margin-bottom: 1.5rem;
+  animation: rise 650ms var(--ease) 140ms both;
+}
+
+.speedy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  animation: rise 650ms var(--ease) 180ms both;
+}
+
+.speedy-btn {
+  font-family: "Rye", serif;
+  background: var(--sbg);
+  color: var(--sbg-ink);
+  border: 2px solid var(--sbg-ink);
+  border-radius: var(--r-md);
+  padding: 12px 24px;
+  font-size: 1.05rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  transition: transform var(--dur) var(--ease);
+}
+
+.speedy-btn:hover {
+  transform: translateY(1px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+.speedy-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.speedy-btn-ghost {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  border-radius: var(--r-md);
+  padding: 12px 22px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.speedy-btn-ghost:hover {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.speedy-hero-mark {
+  justify-self: center;
+  width: min(100%, 440px);
+  animation: rise 800ms var(--ease) 120ms both;
+}
+
+.speedy-hero-mark img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.35));
+}
+
+.speedy-eyebrow {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--sbg-dk);
+  margin-bottom: 0.55rem;
+}
+
+.speedy-h2 {
+  font-family: "Rye", serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
+  color: var(--sbg-ink);
+  margin-bottom: 0.85rem;
+}
+
+.speedy-list {
+  border-top-color: rgba(136, 200, 32, 0.45);
+}
+
+.speedy-list .product-row {
+  border-bottom-color: rgba(136, 200, 32, 0.28);
+}
+
+.speedy-store-name {
+  font-family: "Rye", serif;
+  font-size: 1.2rem;
+  color: var(--sbg-ink);
+  font-weight: 400;
+}
+
+.speedy-list a {
+  color: var(--sbg-dk);
+}
+
+.speedy-band {
+  background:
+    radial-gradient(600px 240px at 100% 0%, rgba(136, 200, 32, 0.18), transparent 55%),
+    linear-gradient(160deg, #201820, #484848);
+  color: #fff;
+  padding: clamp(3rem, 6vw, 4.5rem) 0;
+}
+
+.speedy-band-inner {
+  display: grid;
+  gap: 1rem;
+  max-width: 48rem;
+}
+
+.speedy-band-kicker {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  font-size: 0.82rem;
+  color: var(--sbg);
+}
+
+.speedy-band-copy {
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 46ch;
+}
+
+@media (max-width: 860px) {
+  .speedy-hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .speedy-hero-mark {
+    order: -1;
+    width: min(70vw, 280px);
+  }
 }
 
 .timeline {
