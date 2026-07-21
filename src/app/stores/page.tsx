@@ -16,6 +16,8 @@ const stores = [
     phone: "(573) 491-3318",
     tel: "+15734913318",
     maps: "https://maps.google.com/?q=300+State+Rd+AE,+New+Bloomfield,+MO+65063",
+    image: "/stores/speedy-b4.jpg",
+    imageAlt: "Exterior of Speedy B’s #4 / Midway 66 in New Bloomfield, MO",
   },
   {
     name: "Speedy B’s #5",
@@ -24,6 +26,8 @@ const stores = [
     phone: "(573) 896-5337",
     tel: "+15738965337",
     maps: "https://maps.google.com/?q=115+W+Simon+Blvd,+Holts+Summit,+MO+65043",
+    image: "/stores/speedy-b5.jpg",
+    imageAlt: "Exterior of Speedy B’s #5 in Holts Summit, MO",
   },
   {
     name: "Speedy B’s #7",
@@ -32,6 +36,8 @@ const stores = [
     phone: "(573) 496-3585",
     tel: "+15734963585",
     maps: "https://maps.google.com/?q=9318+Pleasant+Hill+Rd,+Jefferson+City,+MO+65101",
+    image: "/stores/speedy-b7.jpg",
+    imageAlt: "Exterior of Speedy B’s #7 at 9318 Pleasant Hill Rd, Jefferson City, MO",
   },
   {
     name: "Speedy B’s #9",
@@ -40,6 +46,8 @@ const stores = [
     phone: "(573) 893-6030",
     tel: "+15738936030",
     maps: "https://maps.google.com/?q=4404+Rainbow+Dr,+Jefferson+City,+MO+65109",
+    image: "/stores/speedy-b9.jpg",
+    imageAlt: "Exterior of Speedy B’s #9 on Rainbow Dr in Jefferson City, MO",
   },
 ];
 
@@ -50,9 +58,7 @@ export default function StoresPage() {
         <div className="speedy-hero-inner wrap">
           <div className="speedy-hero-copy">
             <p className="speedy-arch">Convenient Store</p>
-            <h1 className="speedy-title">
-              Speedy B&apos;s
-            </h1>
+            <h1 className="speedy-title">Speedy B&apos;s</h1>
             <p className="speedy-tagline">
               Fastest in the <span>Midwest</span>
             </p>
@@ -89,31 +95,40 @@ export default function StoresPage() {
             Family-operated convenience stores and fuel islands in New
             Bloomfield, Holts Summit, and Jefferson City.
           </p>
-          <div className="product-list speedy-list">
+          <div className="store-gallery">
             {stores.map((store) => (
-              <div className="product-row store-row" key={store.name}>
-                <div>
-                  <strong className="speedy-store-name">{store.name}</strong>
-                  <span className="store-address">
+              <article className="store-item" key={store.name}>
+                <div className="store-photo">
+                  <Image
+                    src={store.image}
+                    alt={store.imageAlt}
+                    width={1200}
+                    height={828}
+                    sizes="(max-width: 860px) 100vw, 50vw"
+                  />
+                </div>
+                <div className="store-meta">
+                  <h3 className="speedy-store-name">{store.name}</h3>
+                  <p className="store-address">
                     {store.address}
                     <br />
                     {store.city}
-                  </span>
+                  </p>
+                  <p>
+                    <a href={`tel:${store.tel}`}>{store.phone}</a>
+                  </p>
+                  <p>
+                    <a
+                      href={store.maps}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="store-map-link"
+                    >
+                      Open in Maps
+                    </a>
+                  </p>
                 </div>
-                <span>
-                  <a href={`tel:${store.tel}`}>{store.phone}</a>
-                </span>
-                <span>
-                  <a
-                    href={store.maps}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="store-map-link"
-                  >
-                    Open in Maps
-                  </a>
-                </span>
-              </div>
+              </article>
             ))}
           </div>
         </div>
