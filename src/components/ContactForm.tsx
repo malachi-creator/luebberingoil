@@ -45,7 +45,7 @@ export function ContactForm() {
         Send Message
       </button>
       {status === "sent" ? (
-        <p style={{ color: "var(--blue-600)", fontWeight: 600 }}>
+        <p style={{ color: "var(--blue-700)", fontWeight: 600 }}>
           Opening your email app — or call us at (573) 635-3238.
         </p>
       ) : null}

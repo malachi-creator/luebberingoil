@@ -60,7 +60,7 @@ export default function RaceFuelsPage() {
               borderRadius: "8px",
             }}
           >
-            <div className="eyebrow" style={{ color: "var(--red-400)" }}>
+            <div className="eyebrow" style={{ color: "#ff8a8e" }}>
               Featured
             </div>
             <h3
@@ -74,10 +74,10 @@ export default function RaceFuelsPage() {
             >
               Sunoco EXO2
             </h3>
-            <p style={{ marginBottom: "0.75rem" }}>
+            <p style={{ marginBottom: "0.75rem", color: "#fff" }}>
               <strong>Leaded · Octane: 110</strong>
             </p>
-            <p style={{ color: "rgba(255,255,255,0.8)" }}>
+            <p style={{ color: "rgba(255,255,255,0.92)" }}>
               A highly oxygenated race fuel that can benefit crate engines,
               two-barrel engines, classes with cylinder-head limitations, and
               engines running at higher elevations. Requires a richer air/fuel
@@ -86,8 +86,8 @@ export default function RaceFuelsPage() {
             <p
               style={{
                 marginTop: "1rem",
-                fontSize: "0.9rem",
-                color: "rgba(255,255,255,0.65)",
+                fontSize: "0.95rem",
+                color: "rgba(255,255,255,0.88)",
               }}
             >
               For off-road and racing applications only. Legal in California
