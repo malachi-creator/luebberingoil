@@ -32,8 +32,6 @@ export default function RaceFuelsPage() {
       <PageHero
         title="Sunoco race fuels"
         description="Enter the winner’s circle with high-performance racing gasoline and specialty products from Sunoco."
-        imageSrc="https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=2400&q=80"
-        imageAlt="Race car on track representing high-performance fuel"
       />
 
       <section className="section">

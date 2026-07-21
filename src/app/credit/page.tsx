@@ -14,8 +14,6 @@ export default function CreditPage() {
       <PageHero
         title="Credit application"
         description="Apply for a business fuel account with Luebbering Oil Company, Inc."
-        imageSrc="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=2400&q=80"
-        imageAlt="Business paperwork for a fuel credit application"
       />
 
       <section className="section">

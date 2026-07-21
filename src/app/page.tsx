@@ -20,14 +20,18 @@ export default function HomePage() {
   return (
     <>
       <section className="hero">
-        <div className="hero-media">
-          <Image
-            src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2400&q=80"
-            alt="Fuel delivery trucks staged for commercial distribution"
-            fill
-            priority
-            sizes="100vw"
-          />
+        <div className="hero-media" aria-hidden="true">
+          <div className="hero-grid" />
+          <div className="hero-swoosh" />
+          <div className="hero-brand-mark">
+            <Image
+              src="/logo-loc.png"
+              alt=""
+              width={720}
+              height={336}
+              priority
+            />
+          </div>
         </div>
         <div className="hero-scrim" />
         <div className="hero-content">

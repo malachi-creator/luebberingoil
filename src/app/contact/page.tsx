@@ -14,8 +14,6 @@ export default function ContactPage() {
       <PageHero
         title="Hours & location"
         description="Place your order in person or by phone. We’re ready to help commercial and residential customers across Mid-Missouri."
-        imageSrc="https://images.unsplash.com/photo-1423666639041-f56000c27a9a?auto=format&fit=crop&w=2400&q=80"
-        imageAlt="Customer service phone for fuel delivery inquiries"
       />
 
       <section className="section">
