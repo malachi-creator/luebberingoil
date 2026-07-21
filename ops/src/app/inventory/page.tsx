@@ -36,7 +36,11 @@ export default async function InventoryPage() {
   const truckLocations = locations.filter((l) => l.type === "TRUCK");
 
   return (
-    <AppShell user={user} title="Inventory">
+    <AppShell
+      user={user}
+      title="Inventory"
+      subtitle="Plant lots, truck loads, adjustments, and recent movements."
+    >
       <div className="stack">
         <section className="panel stack">
           <h2 style={{ margin: 0 }}>On hand by location</h2>

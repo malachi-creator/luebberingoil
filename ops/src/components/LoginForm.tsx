@@ -22,18 +22,32 @@ export function LoginForm() {
     >
       <div className="form-row">
         <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" required defaultValue="office@luebberingoil.com" />
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="username"
+          placeholder="you@company.com"
+        />
       </div>
       <div className="form-row">
         <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" required defaultValue="password123" />
+        <input
+          id="password"
+          name="password"
+          type="password"
+          required
+          autoComplete="current-password"
+          placeholder="Your password"
+        />
       </div>
       {error ? <p className="error">{error}</p> : null}
-      <button className="btn" type="submit" disabled={pending}>
+      <button className="btn btn-lg" type="submit" disabled={pending}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
-      <p className="muted" style={{ fontSize: "0.85rem" }}>
-        Demo: admin / office / driver @luebberingoil.com — password123
+      <p className="help-tip">
+        Demo accounts: office / driver / admin @luebberingoil.com — password123
       </p>
     </form>
   );

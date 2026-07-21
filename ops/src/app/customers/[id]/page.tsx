@@ -43,7 +43,11 @@ export default async function CustomerDetailPage({
   if (!customer) notFound();
 
   return (
-    <AppShell user={user} title={customer.name}>
+    <AppShell
+      user={user}
+      title={customer.name}
+      subtitle={`${customer.accountCode} · Tank levels and prepaid gallons are tracked separately.`}
+    >
       <div className="stack">
         <div className="panel">
           <div className="grid grid-3">

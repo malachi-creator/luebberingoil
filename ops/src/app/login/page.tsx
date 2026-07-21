@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { LoginForm } from "@/components/LoginForm";
@@ -11,13 +12,27 @@ export default async function LoginPage() {
   return (
     <div className="login-page">
       <div className="panel login-card stack">
-        <div>
-          <div className="brand" style={{ color: "var(--blue)" }}>
-            Luebbering Oil
-            <small style={{ color: "var(--muted)" }}>Wholesale Ops Platform</small>
-          </div>
-          <p className="muted" style={{ marginTop: "0.75rem" }}>
-            Office dispatch, inventory, pricing, and driver delivery tickets.
+        <div style={{ textAlign: "center" }}>
+          <Image
+            className="login-logo"
+            src="/logo-full.png"
+            alt="Luebbering Oil Company"
+            width={320}
+            height={150}
+            priority
+          />
+          <h1
+            style={{
+              fontFamily: "var(--font-display)",
+              textTransform: "uppercase",
+              fontSize: "1.5rem",
+              marginTop: "0.25rem",
+            }}
+          >
+            Wholesale Ops
+          </h1>
+          <p className="muted" style={{ marginTop: "0.4rem" }}>
+            Dispatch, inventory, pricing, and driver tickets for LOC.
           </p>
         </div>
         <LoginForm />

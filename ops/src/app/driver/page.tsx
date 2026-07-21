@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
@@ -39,21 +40,22 @@ export default async function DriverPage() {
 
   return (
     <div className="driver-shell stack">
-      <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <div>
-          <div className="brand" style={{ color: "var(--blue)" }}>
-            LOC Driver
-            <small style={{ color: "var(--muted)" }}>{user.name}</small>
+      <header className="driver-top">
+        <div className="brand-mini">
+          <Image src="/logo-loc.png" alt="Luebbering Oil" width={40} height={37} priority />
+          <div>
+            <strong>LOC Driver</strong>
+            <div style={{ fontSize: "0.85rem", opacity: 0.85 }}>{user.name}</div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "0.5rem" }}>
+        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           {user.role !== "DRIVER" ? (
-            <Link className="btn btn-secondary" href="/">
+            <Link className="btn btn-ghost" href="/">
               Office
             </Link>
           ) : null}
           <form action={logoutAction}>
-            <button className="btn btn-secondary" type="submit">
+            <button className="btn btn-ghost" type="submit">
               Sign out
             </button>
           </form>
@@ -63,14 +65,14 @@ export default async function DriverPage() {
       <section className="driver-card stack">
         <h2 style={{ margin: 0 }}>Shift</h2>
         {openShift ? (
-          <p>
+          <p style={{ margin: 0 }}>
             Open on <strong>{openShift.truck.unitNumber}</strong> since{" "}
             {openShift.startedAt.toLocaleString()}
           </p>
         ) : (
           <form action={startShiftAction} className="form">
             <div className="form-row">
-              <label>Truck</label>
+              <label>Select your truck</label>
               <select
                 name="truckId"
                 required
@@ -84,10 +86,10 @@ export default async function DriverPage() {
               </select>
             </div>
             <div className="form-row">
-              <label>Start notes</label>
+              <label>Start notes (optional)</label>
               <input name="startNotes" placeholder="Starting inventory OK" />
             </div>
-            <button className="btn" type="submit">
+            <button className="btn btn-lg" type="submit">
               Start shift
             </button>
           </form>
@@ -96,7 +98,7 @@ export default async function DriverPage() {
         {driver?.truck ? (
           <div>
             <strong>Truck inventory</strong>
-            <ul>
+            <ul style={{ margin: "0.35rem 0 0", paddingLeft: "1.2rem" }}>
               {driver.truck.compartments.map((c) => (
                 <li key={c.id}>
                   {c.label}: {c.product?.name || "Empty"} — {gallons(c.currentGallons, 0)}
@@ -110,10 +112,27 @@ export default async function DriverPage() {
       <section className="stack">
         <h2 style={{ margin: 0 }}>Today&apos;s stops</h2>
         {tickets.length === 0 ? (
-          <div className="driver-card muted">No open tickets assigned.</div>
+          <div className="empty">
+            <strong style={{ display: "block", color: "var(--text)", marginBottom: "0.35rem" }}>
+              No deliveries assigned
+            </strong>
+            When dispatch assigns tickets to you, they&apos;ll show up here.
+          </div>
         ) : (
           tickets.map((ticket) => (
-            <div key={ticket.id} className="driver-card">
+            <div key={ticket.id} className="driver-card stack">
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem", alignItems: "baseline" }}>
+                <span className="muted" style={{ fontSize: "0.9rem" }}>
+                  Ticket {ticket.ticketNumber}
+                </span>
+                <Link
+                  className="btn btn-secondary"
+                  href={`/tickets/${ticket.id}/print`}
+                  style={{ padding: "0.4rem 0.75rem", fontSize: "0.85rem" }}
+                >
+                  Print
+                </Link>
+              </div>
               <DriverTicketForm
                 ticket={{
                   id: ticket.id,

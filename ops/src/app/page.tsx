@@ -40,7 +40,18 @@ export default async function DashboardPage() {
     .reduce((s, l) => s + l.quantity, 0);
 
   return (
-    <AppShell user={user} title="Dashboard">
+    <AppShell
+      user={user}
+      title="Dashboard"
+      subtitle="Today’s snapshot of customers, open work, plant fuel, and tank levels."
+      actions={
+        <Link className={`btn ${low.length > 0 ? "" : "btn-secondary"}`} href="/alerts">
+          {low.length === 0
+            ? "No low tanks"
+            : `${low.length} low tank${low.length === 1 ? "" : "s"}`}
+        </Link>
+      }
+    >
       <div className="stack">
         <div className="grid grid-4">
           <div className="panel stat">
@@ -63,14 +74,24 @@ export default async function DashboardPage() {
 
         <div className="grid grid-2">
           <section className="panel stack">
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <h2 style={{ margin: 0 }}>Low tanks</h2>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: "0.75rem" }}>
+              <h2 style={{ margin: 0 }}>
+                Low tanks
+                {low.length > 0 ? (
+                  <>
+                    {" "}
+                    <Link href="/alerts" className="badge warn">
+                      {low.length}
+                    </Link>
+                  </>
+                ) : null}
+              </h2>
               <Link className="btn btn-secondary" href="/orders">
                 View orders
               </Link>
             </div>
             {low.length === 0 ? (
-              <p className="muted">No tanks at or below reorder threshold.</p>
+              <p className="empty">All tanks are above reorder. Nice work.</p>
             ) : (
               <div className="table-wrap">
                 <table>
@@ -108,31 +129,35 @@ export default async function DashboardPage() {
 
           <section className="panel stack">
             <h2 style={{ margin: 0 }}>Prepaid gallons remaining</h2>
-            <div className="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Customer</th>
-                    <th>Contract</th>
-                    <th>Remaining</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {contracts.map((c) => (
-                    <tr key={c.id}>
-                      <td>
-                        <Link href={`/customers/${c.customerId}`}>{c.customer.name}</Link>
-                      </td>
-                      <td>
-                        {c.name}
-                        <div className="muted">{c.product.name}</div>
-                      </td>
-                      <td>{gallons(c.remainingGallons, 0)}</td>
+            {contracts.length === 0 ? (
+              <p className="empty">No active prepaid contracts yet.</p>
+            ) : (
+              <div className="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Customer</th>
+                      <th>Contract</th>
+                      <th>Remaining</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody>
+                    {contracts.map((c) => (
+                      <tr key={c.id}>
+                        <td>
+                          <Link href={`/customers/${c.customerId}`}>{c.customer.name}</Link>
+                        </td>
+                        <td>
+                          {c.name}
+                          <div className="muted">{c.product.name}</div>
+                        </td>
+                        <td>{gallons(c.remainingGallons, 0)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             <p className="muted" style={{ margin: 0, fontSize: "0.85rem" }}>
               Physical tank level and prepaid contract gallons are tracked separately.
             </p>

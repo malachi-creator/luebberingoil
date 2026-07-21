@@ -25,7 +25,11 @@ export default async function PricingPage() {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <AppShell user={user} title="Price catalog">
+    <AppShell
+      user={user}
+      title="Price catalog"
+      subtitle="Base rack sheet, customer rules, and delivery fees."
+    >
       <div className="stack">
         <section className="panel stack">
           <h2 style={{ margin: 0 }}>Today&apos;s base / rack sheet</h2>
