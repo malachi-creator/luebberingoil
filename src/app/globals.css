@@ -572,6 +572,33 @@ p {
   font-size: 0.95rem;
 }
 
+.store-row {
+  align-items: start;
+}
+
+.store-address {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--n-700);
+  font-weight: 400;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.store-row a {
+  color: var(--blue-700);
+  font-weight: 600;
+}
+
+.store-row a:hover {
+  text-decoration: underline;
+}
+
+.store-map-link {
+  white-space: nowrap;
+}
+
 .timeline {
   display: grid;
   gap: 0;

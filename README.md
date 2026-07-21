@@ -25,6 +25,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - `/` — Home
 - `/products` — Gasoline, diesel, and lubricants
 - `/race-fuels` — Sunoco race fuels & specialty products
+- `/stores` — LOC Convenience Stores / Speedy B’s locations
 - `/about` — Company history and team
 - `/contact` — Hours, location, and inquiry form
 - `/credit` — Credit application info
