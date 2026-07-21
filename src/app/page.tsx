@@ -15,8 +15,8 @@ const offerings = [
     copy: "High-performance racing gasoline and specialty products ready when you need them.",
   },
   {
-    title: "Convenience Stores",
-    copy: "Speedy B’s locations in New Bloomfield, Holts Summit, and Jefferson City.",
+    title: "Speedy B’s Stores",
+    copy: "Clean, fast, friendly, and local — convenience stores & fuel across Mid-Missouri.",
   },
 ];
 
