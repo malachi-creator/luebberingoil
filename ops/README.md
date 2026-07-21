@@ -41,14 +41,17 @@ Open [http://localhost:3000](http://localhost:3000).
 
 1. New Vercel project → this repo
 2. **Root Directory:** `ops`
-3. **Environment variable:**
-   - `DATABASE_URL` = Postgres URL with `?sslmode=require` (Neon / Supabase / Vercel Postgres)
-4. Deploy (build runs `prisma migrate deploy`)
+3. **Environment variables** (Neon integration usually adds these):
+   - `DATABASE_URL` — pooled URL
+   - `DATABASE_URL_UNPOOLED` — direct URL (required for migrations)
+4. Deploy from **main** (not a deleted preview branch)
 5. Seed once from your machine against the production DB:
 
 ```bash
 cd ops
-DATABASE_URL="postgresql://..." npm run db:seed
+DATABASE_URL="postgresql://..." DATABASE_URL_UNPOOLED="postgresql://..." npm run db:seed
 ```
+
+If build fails with Prisma `P1002` advisory lock timeout, confirm `DATABASE_URL_UNPOOLED` is set and redeploy. Concurrent preview deploys can also contend for the lock; wait and retry.
 
 SQLite will not work on Vercel. Firebase is not required.

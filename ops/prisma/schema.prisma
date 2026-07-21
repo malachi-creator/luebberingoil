@@ -6,8 +6,11 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  // Pooled URL for the app (Neon/Vercel).
+  url       = env("DATABASE_URL")
+  // Unpooled URL for migrations (avoids pgbouncer advisory-lock timeouts).
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 // Roles: ADMIN | OFFICE | DRIVER
